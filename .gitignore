@@ -1,0 +1,39 @@
+# Secrets (mật khẩu DB, tài khoản nhân viên, API key...)
+.env
+.env.*
+!.env.example
+*.env.local
+application-local.properties
+application-local.yml
+*.pem
+*.key
+*.p12
+*.jks
+*.pfx
+credentials*.json
+secrets*.*
+
+# Build
+target/
+build/
+out/
+node_modules/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.settings/
+.project
+.classpath
+.factorypath
+.sts4-cache/
+
+# Logs / OS
+*.log
+.DS_Store
+Thumbs.db
+
+# Tài liệu PDF trong docs
+docs/*.pdf

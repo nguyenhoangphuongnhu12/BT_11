@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/main}">
+<head>
+<title>Bảng điều khiển nhân viên</title>
+</head>
+<body>
+	<main layout:fragment="content" class="container wide">
+		<div class="agent-bar">
+			<div class="agent-greeting">
+				<div>Xin chào, <strong th:text="${agentName}">Nhân viên</strong></div>
+				<div class="online-agents"><span class="muted">Đang trực <span id="online-count"></span>:</span> <span class="online-list" id="online-agents"></span></div>
+			</div>
+			<div class="agent-bar-actions">
+				<span class="conn" id="conn-state" data-state="connecting">Đang kết nối...</span>
+				<form th:action="@{/agent/logout}" method="post"><button class="btn small" type="submit">Đăng
+						xuất</button></form>
+			</div>
+		</div>
+
+		<div class="agent-layout" id="agent-app" th:data-base="@{/}" th:data-agent-id="${agentId}">
+			<aside class="conv-list">
+				<div class="tabs" role="tablist">
+					<button type="button" class="tab active" id="tab-open" role="tab" aria-selected="true">Đang mở
+						<span class="tab-count" id="count-open" th:text="${#lists.size(conversations)}">0</span></button>
+					<button type="button" class="tab" id="tab-closed" role="tab" aria-selected="false">Đã kết thúc</button>
+				</div>
+				<ul id="conversations">
+					<li th:each="c : ${conversations}" th:data-id="${c.id}" class="conv">
+						<span th:text="${c.customerName}">Khách</span>
+					</li>
+				</ul>
+				<p class="muted empty-list" id="empty-list">Chưa có khách nào cần hỗ trợ.</p>
+			</aside>
+
+			<section class="chat-card agent-chat" id="chat-panel">
+				<div class="placeholder" id="placeholder">Chọn một phiên ở danh sách bên trái để bắt đầu hỗ trợ.</div>
+				<div id="chat-body" hidden>
+					<div class="chat-header">
+						<div class="chat-title">
+							<span class="avatar">🙋</span>
+							<div>
+								<strong id="chat-title">Phiên</strong>
+								<div class="muted" id="chat-sub"></div>
+							</div>
+						</div>
+						<div class="chat-header-actions">
+							<button type="button" class="btn primary small" id="btn-claim">Nhận phiên</button>
+							<button type="button" class="btn danger small" id="btn-close">Kết thúc</button>
+						</div>
+					</div>
+					<div class="messages" id="messages"></div>
+					<div class="typing" id="typing"></div>
+					<div class="readonly-note" id="readonly-note" hidden>🔒 Phiên đã kết thúc · chỉ xem lại lịch sử</div>
+					<form class="composer" id="composer" autocomplete="off">
+						<textarea id="input" rows="2" th:maxlength="${maxLength}"
+							placeholder="Nhập câu trả lời, Enter để gửi" required></textarea>
+						<button type="submit" class="btn primary" id="btn-send">Gửi</button>
+					</form>
+				</div>
+			</section>
+		</div>
+	</main>
+	<th:block layout:fragment="scripts">
+		<script th:src="@{/webjars/stomp__stompjs/7.5.0/bundles/stomp.umd.min.js}"></script>
+		<script th:src="@{/js/chat-common.js}"></script>
+		<script th:src="@{/js/agent-dashboard.js}"></script>
+	</th:block>
+</body>
+</html>

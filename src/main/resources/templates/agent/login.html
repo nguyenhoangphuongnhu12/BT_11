@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/main}">
+<head>
+<title>Đăng nhập nhân viên</title>
+</head>
+<body>
+	<main layout:fragment="content" class="container">
+		<div class="card narrow">
+			<div class="login-head"><span class="hero-icon">🎧</span></div>
+			<h2 class="text-center">Đăng nhập nhân viên hỗ trợ</h2>
+			<p class="alert" th:if="${error}" th:text="${error}">Lỗi</p>
+			<form th:action="@{/agent/login}" method="post" class="form">
+				<label for="username">Tên đăng nhập</label>
+				<input id="username" name="username" type="text" th:value="${username}" required autofocus
+					autocomplete="username">
+				<label for="password">Mật khẩu</label>
+				<input id="password" name="password" type="password" required autocomplete="current-password">
+				<button type="submit" class="btn primary">Đăng nhập</button>
+			</form>
+		</div>
+	</main>
+</body>
+</html>

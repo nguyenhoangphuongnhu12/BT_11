@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/main}">
+<head>
+<title>Trang chủ</title>
+</head>
+<body>
+	<main layout:fragment="content" class="container">
+		<section class="hero">
+			<span class="hero-icon">🌸</span>
+			<h1>Bạn cần hỗ trợ?</h1>
+			<p>Trò chuyện trực tiếp với nhân viên chăm sóc khách hàng. Tin nhắn được gửi và nhận tức thì qua WebSocket,
+				không cần tải lại trang.</p>
+			<p class="presence-pill" th:classappend="${onlineAgents > 0} ? 'online' : 'offline'">
+				<span th:if="${onlineAgents > 0}" th:text="|${onlineAgents} nhân viên đang trực tuyến|">1 nhân viên đang trực tuyến</span>
+				<span th:unless="${onlineAgents > 0}">Hiện chưa có nhân viên trực tuyến, bạn vẫn có thể để lại tin nhắn</span>
+			</p>
+		</section>
+
+		<div class="card narrow">
+			<div th:if="${hasConversation}" class="notice">
+				Bạn đang có một cuộc trò chuyện. <a th:href="@{/chat}">Tiếp tục trò chuyện →</a>
+			</div>
+
+			<h2>Bắt đầu trò chuyện</h2>
+			<form th:action="@{/chat/start}" th:object="${form}" method="post" class="form" novalidate>
+				<label for="customerName">Họ tên *</label>
+				<input id="customerName" type="text" th:field="*{customerName}" maxlength="100" required autofocus>
+				<p class="field-error" th:if="${#fields.hasErrors('customerName')}" th:errors="*{customerName}"></p>
+
+				<label for="customerEmail">Email (không bắt buộc)</label>
+				<input id="customerEmail" type="email" th:field="*{customerEmail}" maxlength="150">
+				<p class="field-error" th:if="${#fields.hasErrors('customerEmail')}" th:errors="*{customerEmail}"></p>
+
+				<button type="submit" class="btn primary">Chat với nhân viên</button>
+			</form>
+		</div>
+	</main>
+</body>
+</html>

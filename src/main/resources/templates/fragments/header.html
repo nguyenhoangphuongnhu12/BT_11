@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+	<header th:fragment="header" class="site-header">
+		<div class="container header-inner">
+			<a class="brand" th:href="@{/}"><span class="brand-logo">💬</span><span class="brand-text">Hỗ trợ trực tuyến</span></a>
+			<nav class="nav">
+				<a th:href="@{/}">Trang chủ</a>
+				<a th:href="@{/agent}">Nhân viên</a>
+			</nav>
+		</div>
+	</header>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title layout:title-pattern="$CONTENT_TITLE · Hỗ trợ trực tuyến">Hỗ trợ trực tuyến</title>
+<link rel="stylesheet" th:href="@{/css/chat.css}">
+</head>
+<body>
+	<header th:replace="~{fragments/header :: header}"></header>
+	<main class="container" layout:fragment="content"></main>
+	<footer th:replace="~{fragments/footer :: footer}"></footer>
+	<div id="toast" class="toast" role="status" aria-live="polite"></div>
+	<th:block layout:fragment="scripts"></th:block>
+</body>
+</html>

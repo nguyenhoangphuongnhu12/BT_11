@@ -1,0 +1,336 @@
+{
+  "info": {
+    "name": "Spring Boot WebSocket Chat - HTTP API",
+    "description": "Các endpoint HTTP của ứng dụng chat. Phần nhắn tin realtime (STOMP qua WebSocket) kiểm thử bằng trình duyệt hoặc scripts/e2e-stomp.mjs. Postman tự giữ cookie JSESSIONID giữa các request cùng domain. Đặt biến agentUsername / agentPassword trong Environment của Postman (KHÔNG lưu mật khẩu thật vào file này).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "agentUsername",
+      "value": "agent1"
+    },
+    {
+      "key": "agentPassword",
+      "value": "change_me_please"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Khách hàng",
+      "item": [
+        {
+          "name": "Trang chủ (form bắt đầu chat)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nhân viên đang online",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/presence"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 + onlineCount', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().onlineCount).to.be.a('number'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bắt đầu phiên chat",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/chat/start",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "customerName",
+                  "value": "Nguyễn Văn A"
+                },
+                {
+                  "key": "customerEmail",
+                  "value": "a@example.com"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('302 -> /chat', () => { pm.response.to.have.status(302); pm.expect(pm.response.headers.get('Location')).to.include('/chat'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bắt đầu chat - thiếu tên (lỗi validate)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/chat/start",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "customerName",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 + hiển thị lại form', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Trạng thái phiên hiện tại",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/chat/status"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('có status', () => pm.expect(pm.response.json().status).to.be.oneOf(['WAITING','ACTIVE','CLOSED']));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lịch sử tin nhắn của phiên",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/chat/messages"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 + mảng', () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bắt đầu cuộc trò chuyện mới",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/chat/new"
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Nhân viên",
+      "item": [
+        {
+          "name": "API khi chưa đăng nhập (401)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/agent/api/conversations",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "JSESSIONID=invalid"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Đăng nhập sai mật khẩu",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/agent/login",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{agentUsername}}"
+                },
+                {
+                  "key": "password",
+                  "value": "sai-mat-khau"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 (ở lại trang login)', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Đăng nhập",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/agent/login",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{agentUsername}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{agentPassword}}"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('302 -> /agent', () => { pm.response.to.have.status(302); pm.expect(pm.response.headers.get('Location')).to.match(/\\/agent$/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Danh sách phiên đang mở",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/agent/api/conversations"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 + mảng', () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.be.an('array'); });",
+                  "if (pm.response.json().length) pm.collectionVariables.set('conversationId', pm.response.json()[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lịch sử phiên đã kết thúc",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/agent/api/conversations/closed"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 + chỉ phiên CLOSED', () => { pm.response.to.have.status(200); pm.response.json().forEach(c => pm.expect(c.status).to.eql('CLOSED')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Chi tiết một phiên",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/agent/api/conversations/{{conversationId}}"
+          }
+        },
+        {
+          "name": "Tin nhắn của một phiên",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/agent/api/conversations/{{conversationId}}/messages"
+          }
+        },
+        {
+          "name": "Phiên không tồn tại (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/agent/api/conversations/999999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Đăng xuất",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/agent/logout"
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    }
+  ]
+}

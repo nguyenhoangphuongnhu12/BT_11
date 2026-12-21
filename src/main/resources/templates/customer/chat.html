@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layouts/main}">
+<head>
+<title>Trò chuyện</title>
+</head>
+<body>
+	<main layout:fragment="content" class="container">
+		<div class="chat-card" id="chat-app" th:data-base="@{/}" th:data-conversation-id="${conversation.id}"
+			th:data-status="${conversation.status}"
+			th:data-agent-id="${conversation.agentId}">
+			<div class="chat-header">
+				<div class="chat-title">
+					<span class="avatar">🎧</span>
+					<div>
+					<strong>Phiên hỗ trợ #<span th:text="${conversation.id}">1</span></strong>
+					<div class="muted" id="agent-info"
+						th:text="${conversation.agentName != null ? 'Nhân viên: ' + conversation.agentName : 'Đang chờ nhân viên...'}">
+						Đang chờ nhân viên...</div>
+					<div class="presence" id="presence" data-state="unknown"></div>
+					</div>
+				</div>
+				<div class="chat-header-actions">
+					<span class="conn" id="conn-state" data-state="connecting">Đang kết nối...</span>
+					<button type="button" class="btn danger small" id="btn-close">Kết thúc</button>
+				</div>
+			</div>
+
+			<!-- Lịch sử render sẵn từ server (Thymeleaf tự escape HTML), sau đó JS nhận tin mới qua WebSocket -->
+			<div class="messages" id="messages">
+				<div th:each="m : ${messages}" class="msg" th:classappend="${m.senderType.name().toLowerCase()}"
+					th:data-id="${m.id}">
+					<div class="meta"><span th:text="${m.senderName}">Tên</span> · <time
+							th:text="${#temporals.format(m.sentAt, 'HH:mm')}">00:00</time></div>
+					<div class="bubble" th:text="${m.content}">Nội dung</div>
+				</div>
+			</div>
+			<div class="typing" id="typing"></div>
+
+			<form class="composer" id="composer" autocomplete="off">
+				<textarea id="input" rows="2" th:maxlength="${maxLength}" placeholder="Nhập tin nhắn, Enter để gửi"
+					required></textarea>
+				<button type="submit" class="btn primary" id="btn-send">Gửi</button>
+			</form>
+			<form class="closed-box" id="closed-box" th:action="@{/chat/new}" method="post" hidden>
+				<span>Cuộc trò chuyện đã kết thúc.</span>
+				<button type="submit" class="btn">Bắt đầu cuộc trò chuyện mới</button>
+			</form>
+		</div>
+	</main>
+	<th:block layout:fragment="scripts">
+		<script th:src="@{/webjars/stomp__stompjs/7.5.0/bundles/stomp.umd.min.js}"></script>
+		<script th:src="@{/js/chat-common.js}"></script>
+		<script th:src="@{/js/customer-chat.js}"></script>
+	</th:block>
+</body>
+</html>
