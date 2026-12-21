@@ -1,16 +1,3 @@
--- =====================================================================
--- RESET: XÓA DATABASE websocket_chat CŨ (MẤT TOÀN BỘ DỮ LIỆU) VÀ TẠO LẠI
--- =====================================================================
--- Cách dùng:
---   1. TẮT ứng dụng Spring Boot trước (Ctrl+C ở terminal đang chạy).
---   2. Chạy file này:
---        - SSMS: mở file rồi bấm Execute (F5), hoặc
---        - sqlcmd -S localhost,1433 -U <user> -i database/reset.sql
---   3. Chạy lại ứng dụng: tài khoản nhân viên được tạo lại từ
---      SUPPORT_AGENT_USERNAME / SUPPORT_AGENT_PASSWORD trong .env
---      (mật khẩu băm BCrypt, không ghi vào file SQL này).
--- =====================================================================
-
 USE master;
 GO
 
@@ -65,6 +52,4 @@ GO
 
 CREATE INDEX ix_chat_messages_conversation ON dbo.chat_messages (conversation_id, sent_at);
 GO
-
-PRINT N'Đã tạo lại database websocket_chat. Hãy chạy lại ứng dụng để tạo tài khoản nhân viên từ .env';
 GO
